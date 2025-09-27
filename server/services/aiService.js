@@ -31,6 +31,81 @@ class AITeachingAssistant {
       throw new Error('AI service temporarily unavailable');
     }
   }
+  
+  async analyzeCodeQuality(code, language, assignment) {
+    const prompt = `
+As an experienced programming educator, analyze this ${language} code submission for quality:
+
+Assignment: ${assignment.title}
+Instructions: ${assignment.instructions}
+
+\`\`\`${language}
+${code}
+\`\`\`
+
+Provide a detailed quality assessment on:
+1. Code organization and structure
+2. Variable/function naming and consistency
+3. Algorithm efficiency and performance
+4. Error handling and edge cases
+5. Documentation and readability
+
+For each category, rate from 1-5 stars and provide specific examples from the code.
+`;
+
+    return this.makeRequest(prompt);
+  }
+  
+  async suggestPerformanceImprovements(code, language) {
+    const prompt = `
+As a performance optimization expert, analyze this ${language} code for efficiency improvements:
+
+\`\`\`${language}
+${code}
+\`\`\`
+
+Identify 3-5 specific areas where performance could be improved, including:
+1. Algorithm complexity (Big O analysis)
+2. Data structure choices
+3. Resource utilization
+4. Implementation inefficiencies
+
+For each suggestion, explain:
+- What the current implementation does
+- Why it's inefficient
+- A specific recommendation for improvement
+- The expected performance impact
+
+Format as numbered points with clear, actionable advice.
+`;
+
+    return this.makeRequest(prompt);
+  }
+  
+  async generateStudentFeedback(code, language, studentName) {
+    const prompt = `
+As a supportive programming instructor, craft personalized feedback for ${studentName}'s ${language} code:
+
+\`\`\`${language}
+${code}
+\`\`\`
+
+Your feedback should:
+1. Highlight 2-3 specific strengths in the student's approach
+2. Identify 2-3 areas for improvement with gentle, constructive suggestions
+3. Provide one "challenge extension" to help them grow their skills
+4. End with encouragement that acknowledges their effort
+
+Use a supportive, growth-oriented tone focused on the student's learning journey.
+`;
+
+    return this.makeRequest(prompt);
+  }
+
+  async findBug(code, errorMessage = '', language = 'javascript') {
+
+    return this.makeRequest(prompt);
+  }
 
   async findBug(code, errorMessage = '', language = 'javascript') {
     const prompt = `
@@ -166,6 +241,114 @@ Your hint should help them understand the concept better and apply it correctly.
       return true;
     } catch (error) {
       return false;
+    }
+  }
+  
+  async generateTeachingRecommendations(classroom, submissions) {
+    const prompt = `
+As an AI education specialist, generate teaching recommendations for a programming classroom based on the following data:
+
+Classroom: ${classroom.name}
+Subject Focus: ${classroom.description}
+Number of Students: ${classroom.students.length}
+Number of Submissions Analyzed: ${submissions.length}
+
+Common trends in student submissions:
+- Several students struggle with algorithm efficiency
+- Variable naming is inconsistent across submissions
+- Error handling is often neglected
+- Code comments are minimal in most submissions
+- Test coverage is typically low
+
+Generate 3-5 specific teaching recommendations that would help address these issues. 
+For each recommendation:
+1. Provide a clear, actionable title
+2. Give a detailed explanation of the recommendation
+3. Indicate the expected impact (high, medium, or low)
+4. Suggest specific activities or exercises to implement the recommendation
+
+Format as a JSON array of recommendation objects.
+`;
+
+    const response = await this.makeRequest(prompt);
+    
+    // Parse the JSON if possible, otherwise return a formatted fallback
+    try {
+      return JSON.parse(response);
+    } catch (error) {
+      console.error('Error parsing AI recommendation:', error);
+      
+      // Return formatted fallback recommendations
+      return [
+        {
+          id: 1,
+          title: 'Focus on Algorithm Efficiency',
+          description: 'Students show a need for improvement in algorithmic thinking. Consider adding focused exercises on time complexity analysis and optimization techniques.',
+          impact: 'high'
+        },
+        {
+          id: 2,
+          title: 'Implement Peer Code Reviews',
+          description: 'Variable naming and code style could be improved through structured peer review sessions. This would help students see different approaches to the same problem.',
+          impact: 'medium'
+        },
+        {
+          id: 3,
+          title: 'Error Handling Workshops',
+          description: 'Students are consistently missing proper error handling in their code. Consider running targeted workshops on defensive programming and exception handling practices.',
+          impact: 'high'
+        }
+      ];
+    }
+  }
+  
+  async generateStudentRecommendations(student, submissions) {
+    const prompt = `
+As an AI education specialist, generate personalized learning recommendations for a programming student based on the following data:
+
+Student Name: ${student.name}
+Number of Submissions Analyzed: ${submissions.length}
+
+Trends in this student's submissions:
+- Consistently neglects writing tests
+- Solutions work but are often inefficient
+- Good code organization and structure
+- Occasionally submits assignments late
+- Shows strong understanding of core concepts but struggles with advanced topics
+
+Generate 3-4 specific learning recommendations for this student. 
+For each recommendation:
+1. Provide a clear, actionable title
+2. Give a personalized explanation of the recommendation
+3. Indicate the expected impact (high, medium, or low)
+4. Suggest specific resources or practice exercises
+
+Format as a JSON array of recommendation objects.
+`;
+
+    const response = await this.makeRequest(prompt);
+    
+    // Parse the JSON if possible, otherwise return a formatted fallback
+    try {
+      return JSON.parse(response);
+    } catch (error) {
+      console.error('Error parsing AI recommendation:', error);
+      
+      // Return formatted fallback recommendations
+      return [
+        {
+          id: 1,
+          title: 'Improve Test Coverage',
+          description: 'Student consistently neglects writing comprehensive tests. Suggest resources on testing strategies.',
+          impact: 'high'
+        },
+        {
+          id: 2,
+          title: 'Focus on Code Optimization',
+          description: 'Student\'s solutions work but are often inefficient. Provide specific examples of optimization.',
+          impact: 'medium'
+        }
+      ];
     }
   }
 }

@@ -1,0 +1,71 @@
+/* Direct fix for button text visibility in dark mode */
+
+/* Force color on all buttons with background color classes */
+html.dark a[class*="bg-"],
+html.dark button[class*="bg-"],
+.dark a[class*="bg-"],
+.dark button[class*="bg-"],
+.dark [class*="bg-"] {
+  color: currentColor;
+}
+
+/* Direct fix for the specific Live Monitor button (blue) */
+html.dark a.bg-blue-600,
+html.dark button.bg-blue-600,
+html.dark a[class*="bg-blue-600"],
+html.dark button[class*="bg-blue-600"],
+.dark a.bg-blue-600,
+.dark button.bg-blue-600,
+.dark a[class*="bg-blue-600"],
+.dark button[class*="bg-blue-600"] {
+  color: white !important;
+}
+
+/* Direct fix for the New Assignment button (green) */
+html.dark a.bg-green-600,
+html.dark button.bg-green-600,
+html.dark a[class*="bg-green-600"],
+html.dark button[class*="bg-green-600"],
+.dark a.bg-green-600,
+.dark button.bg-green-600,
+.dark a[class*="bg-green-600"],
+.dark button[class*="bg-green-600"] {
+  color: white !important;
+}
+
+/* Direct fix for yellow background buttons */
+html.dark a[class*="bg-yellow-"],
+html.dark button[class*="bg-yellow-"],
+.dark a[class*="bg-yellow-"],
+.dark button[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+/* Force visibility for any text inside buttons */
+html.dark a.text-white,
+html.dark button.text-white,
+html.dark a[class*="text-white"],
+html.dark button[class*="text-white"],
+.dark a.text-white,
+.dark button.text-white,
+.dark a[class*="text-white"],
+.dark button[class*="text-white"] {
+  color: white !important;
+}
+
+/* Override the theme classes - applying to direct descendants */
+.dark button > span,
+.dark a > span {
+  color: inherit !important;
+}
+
+/* Link-like elements with background color */
+.dark a.bg-blue-50,
+.dark a[class*="bg-blue-50"] {
+  color: #1e40af !important;
+}
+
+/* Specific fix for React Router Link components */
+.dark a[href] {
+  color: inherit;
+}

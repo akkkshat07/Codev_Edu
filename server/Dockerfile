@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM codev_edu-backend:latest
 
 # Set working directory
 WORKDIR /app
@@ -8,7 +8,7 @@ COPY package*.json ./
 
 # Install dependencies
 RUN npm install
-RUN npm install uuid
+RUN npm install uuid --save
 
 # Install languages and tools for code execution
 # Install languages and tools for code execution (need full JDK for javac)

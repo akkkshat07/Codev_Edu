@@ -1,0 +1,84 @@
+/* Override inline styles for dark mode */
+html.dark a,
+html.dark button,
+.dark a, 
+.dark button {
+  color: inherit;
+}
+
+/* Target all elements with a background color class, prioritizing text visibility */
+html.dark [class*="bg-"] *,
+.dark [class*="bg-"] * {
+  color: inherit;
+}
+
+/* Direct styling for different colored buttons */
+html.dark a.bg-blue-600,
+html.dark button.bg-blue-600,
+.dark a.bg-blue-600,
+.dark button.bg-blue-600 {
+  color: white !important;
+}
+
+html.dark a.bg-green-600,
+html.dark button.bg-green-600,
+.dark a.bg-green-600,
+.dark button.bg-green-600 {
+  color: white !important;
+}
+
+html.dark a.bg-yellow-500, 
+html.dark button.bg-yellow-500,
+html.dark a[class*="bg-yellow-"], 
+html.dark button[class*="bg-yellow-"],
+.dark a.bg-yellow-500, 
+.dark button.bg-yellow-500,
+.dark a[class*="bg-yellow-"], 
+.dark button[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+/* !important critical fix for all buttons in dark mode */
+.dark a[href],
+.dark button {
+  /* Use initial to allow inheritance */
+  color: initial !important;
+}
+
+/* Then specifically override for different button types */
+.dark a[href][class*="bg-blue-"],
+.dark button[class*="bg-blue-"] {
+  color: white !important;
+}
+
+.dark a[href][class*="bg-green-"],
+.dark button[class*="bg-green-"] {
+  color: white !important;
+}
+
+.dark a[href][class*="bg-yellow-"],
+.dark button[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+/* Make sure the inline styles don't override our rules */
+.dark a[href][style],
+.dark button[style] {
+  color: initial !important;
+}
+
+/* Specific direct selectors for the problematic buttons */
+.dark a[href="/classroom/*/monitor"],
+.dark a[href$="/monitor"] {
+  color: white !important;
+}
+
+.dark a[href$="/assignments/new"] {
+  color: white !important;
+}
+
+/* Target View buttons with yellow background */
+.dark a[href][class*="bg-yellow"] span,
+.dark button[class*="bg-yellow"] span {
+  color: black !important;
+}

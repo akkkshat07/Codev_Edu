@@ -8,6 +8,7 @@ const SocketContext = createContext();
 export const SocketProvider = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
   const socket = useRef(null);
+  const listeners = useRef(new Map());
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -57,6 +58,18 @@ export const SocketProvider = ({ children }) => {
           });
         }
       });
+      
+      // Live coding event handlers for students
+      socket.current.on('request-current-code', (data) => {
+        if (user.role === 'student') {
+          const { sessionId } = data;
+          // Event gets handled by the StudentWorkspacePage component
+          if (listeners.current.has('request-current-code')) {
+            const handlers = listeners.current.get('request-current-code');
+            handlers.forEach(handler => handler(data));
+          }
+        }
+      });
 
       // Student-specific events
       if (user.role === 'student') {
@@ -86,6 +99,22 @@ export const SocketProvider = ({ children }) => {
           toast.success('Assignment submitted successfully! ✅');
         });
       }
+
+      // Messaging events
+      socket.current.on('new-message', (data) => {
+        toast(`New message from ${data.from.name}`, {
+          icon: '💬',
+          duration: 4000,
+        });
+      });
+
+      socket.current.on('message-sent', (data) => {
+        // Handle message sent confirmation - nothing to do here as the UI will handle this
+      });
+
+      socket.current.on('message-read', (data) => {
+        // Handle message read confirmation - nothing to do here as the UI will handle this
+      });
 
       // Teacher-specific events
       if (user.role === 'teacher') {
@@ -177,6 +206,41 @@ export const SocketProvider = ({ children }) => {
     }
   };
 
+  // Messaging methods
+  const sendPrivateMessage = (recipientId, message) => {
+    if (socket.current) {
+      socket.current.emit('private-message', { recipientId, message });
+    }
+  };
+
+  const markMessageAsRead = (messageId) => {
+    if (socket.current) {
+      socket.current.emit('mark-message-read', { messageId });
+    }
+  };
+
+  // Live coding methods
+  const sendCodeUpdate = (sessionId, code, cursor = null, saveToSession = false) => {
+    if (socket.current) {
+      socket.current.emit('code-update', { 
+        sessionId, 
+        code, 
+        cursor,
+        saveToSession
+      });
+    }
+  };
+  
+  const sendCurrentCode = (sessionId, code, cursor = null) => {
+    if (socket.current) {
+      socket.current.emit('current-code-response', {
+        sessionId,
+        code,
+        cursor
+      });
+    }
+  };
+  
   const value = {
     socket: socket.current,
     joinClassroom,
@@ -187,8 +251,13 @@ export const SocketProvider = ({ children }) => {
     requestHelp,
     runTests,
     submitAssignment,
+    sendPrivateMessage,
+    markMessageAsRead,
     addEventListener,
     removeEventListener,
+    // Live coding methods
+    sendCodeUpdate,
+    sendCurrentCode,
   };
 
   return (

@@ -1,0 +1,175 @@
+/* Theme Styles */
+
+/* Variables for Light Theme */
+:root.light-theme {
+  /* Background colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-tertiary: #f3f4f6;
+  --bg-editor: #ffffff;
+  --bg-output: #f9fafb;
+  --bg-sidebar: #f0f9ff;
+  --bg-header: #3b82f6;
+  --bg-button: #2563eb;
+  --bg-button-hover: #1d4ed8;
+  --bg-danger: #ef4444;
+  --bg-success: #10b981;
+  --bg-warning: #f59e0b;
+  --bg-code: #f1f5f9;
+  
+  /* Text colors */
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-header: #ffffff;
+  --text-muted: #94a3b8;
+  --text-code: #1e293b;
+  --text-error: #ef4444;
+  --text-success: #10b981;
+  --text-warning: #f59e0b;
+  
+  /* Border colors */
+  --border-color: #e2e8f0;
+  --border-accent: #bfdbfe;
+  
+  /* Monaco editor theme */
+  --editor-theme: 'light';
+  
+  /* Other UI elements */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+/* Variables for Dark Theme */
+:root.dark-theme {
+  /* Background colors */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-editor: #1a1b26;
+  --bg-output: #1e293b;
+  --bg-sidebar: #172554;
+  --bg-header: #1d4ed8;
+  --bg-button: #2563eb;
+  --bg-button-hover: #3b82f6;
+  --bg-danger: #b91c1c;
+  --bg-success: #047857;
+  --bg-warning: #b45309;
+  --bg-code: #1e293b;
+  
+  /* Text colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-tertiary: #cbd5e1;
+  --text-header: #ffffff;
+  --text-muted: #94a3b8;
+  --text-code: #e2e8f0;
+  --text-error: #fca5a5;
+  --text-success: #86efac;
+  --text-warning: #fcd34d;
+  
+  /* Border colors */
+  --border-color: #334155;
+  --border-accent: #1e40af;
+  
+  /* Monaco editor theme */
+  --editor-theme: 'vs-dark';
+  
+  /* Other UI elements */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+}
+
+/* Apply theme variables to elements */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Header styling */
+.header-container {
+  background-color: var(--bg-header);
+  color: var(--text-header);
+  border-bottom: 1px solid var(--border-accent);
+}
+
+/* Editor styling */
+.editor-container {
+  background-color: var(--bg-editor);
+  border: 1px solid var(--border-color);
+}
+
+/* Output panel styling */
+.output-container {
+  background-color: var(--bg-output);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+/* Button styling */
+.theme-button {
+  background-color: var(--bg-button);
+  color: var(--text-header);
+  transition: background-color 0.2s;
+}
+
+.theme-button:hover {
+  background-color: var(--bg-button-hover);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.theme-toggle:hover {
+  background-color: var(--bg-secondary);
+}
+
+/* Sidebar panel styling */
+.sidebar-panel {
+  background-color: var(--bg-sidebar);
+  border-left: 1px solid var(--border-accent);
+  color: var(--text-primary);
+}
+
+/* Tab styling */
+.panel-tab {
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.panel-tab.active {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border-bottom-color: transparent;
+}
+
+/* Code output styling */
+pre.code-output {
+  background-color: var(--bg-code);
+  color: var(--text-code);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

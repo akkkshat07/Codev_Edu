@@ -13,8 +13,12 @@ const classroomRoutes = require('./routes/classroomRoutes');
 const assignmentRoutes = require('./routes/assignmentRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
+const messageRoutes = require('./routes/messageRoutes');
+const userRoutes = require('./routes/userRoutes');
+const submissionReviewRoutes = require('./routes/submissionReviewRoutes');
 const socketHandler = require('./services/socketHandler');
 const errorHandler = require('./middleware/errorHandler');
+const loggerMiddleware = require('./middleware/logger');
 
 // Initialize Express app
 const app = express();
@@ -62,6 +66,9 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('combined'));
 }
 
+// Custom request/response logger middleware
+app.use(loggerMiddleware);
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({
@@ -78,6 +85,10 @@ app.use('/api/classrooms', classroomRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/sessions', sessionRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/reviews', submissionReviewRoutes);
+app.use('/api/analytics', require('./routes/analyticsRoutes'));
 
 // Socket.IO event handling
 socketHandler(io);

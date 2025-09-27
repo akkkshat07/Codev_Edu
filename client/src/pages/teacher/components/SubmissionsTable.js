@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { assignmentAPI } from '../../../services/api';
+import { classroomAPI } from '../../../services/api';
 
 const SubmissionsTable = ({ classroomId }) => {
   const [loading, setLoading] = useState(true);
@@ -13,34 +13,12 @@ const SubmissionsTable = ({ classroomId }) => {
       try {
         setLoading(true);
         
-        // In a real implementation, you would fetch submissions for the classroom
-        // For now, we'll use a mock implementation
-        setTimeout(() => {
-          setSubmissions([
-            {
-              _id: 'sub1',
-              student: { name: 'Alex Johnson', _id: 'student1' },
-              assignment: { title: 'Basic Arrays', _id: 'assignment1' },
-              submittedAt: new Date('2025-09-22T10:30:00'),
-              status: 'submitted'
-            },
-            {
-              _id: 'sub2',
-              student: { name: 'Taylor Wilson', _id: 'student2' },
-              assignment: { title: 'Functions Introduction', _id: 'assignment2' },
-              submittedAt: new Date('2025-09-21T15:45:00'),
-              status: 'submitted'
-            },
-            {
-              _id: 'sub3',
-              student: { name: 'Morgan Lee', _id: 'student3' },
-              assignment: { title: 'Basic Arrays', _id: 'assignment1' },
-              submittedAt: new Date('2025-09-20T09:15:00'),
-              status: 'submitted'
-            }
-          ]);
-          setLoading(false);
-        }, 500);
+        // Fetch all submissions for this classroom
+        const response = await classroomAPI.getSubmissions(classroomId);
+        const submissions = response.data.data.submissions || [];
+        
+        setSubmissions(submissions);
+        setLoading(false);
         
       } catch (error) {
         console.error('Error fetching submissions:', error);
@@ -90,27 +68,45 @@ const SubmissionsTable = ({ classroomId }) => {
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
-          {submissions.map((submission) => (
-            <tr key={submission._id} className="hover:bg-gray-50">
+          {submissions.map((session) => (
+            <tr key={session._id} className="hover:bg-gray-50">
               <td className="px-6 py-4 whitespace-nowrap">
-                <div className="text-sm font-medium text-gray-900">{submission.student.name}</div>
+                <div className="text-sm font-medium text-gray-900">{session.student.name}</div>
+                <div className="text-sm text-gray-500">{session.student.email}</div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <div className="text-sm text-gray-900">{submission.assignment.title}</div>
+                <div className="text-sm text-gray-900">{session.assignment.title}</div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
                 <div className="text-sm text-gray-500">
-                  {submission.submittedAt.toLocaleDateString()} at {submission.submittedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {session.submission?.submittedAt 
+                    ? new Date(session.submission.submittedAt).toLocaleDateString() + ' at ' + 
+                      new Date(session.submission.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : 'Not submitted'
+                  }
                 </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                  {submission.status}
+                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                  session.submission?.isSubmitted 
+                    ? 'bg-green-100 text-green-800' 
+                    : 'bg-yellow-100 text-yellow-800'
+                }`}>
+                  {session.submission?.isSubmitted ? 'Submitted' : 'In Progress'}
                 </span>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <Link to={`/assignment/${submission.assignment._id}`} className="text-blue-600 hover:text-blue-900">
-                  View
+                <Link 
+                  to={`/observe/${session._id}`} 
+                  className="text-blue-600 hover:text-blue-900 mr-2"
+                >
+                  Review
+                </Link>
+                <Link 
+                  to={`/assignment/${session.assignment._id}`} 
+                  className="text-blue-600 hover:text-blue-900"
+                >
+                  View Assignment
                 </Link>
               </td>
             </tr>

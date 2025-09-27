@@ -113,7 +113,9 @@ const socketHandler = (io) => {
         }
 
         // Update session in database
-        const session = await Session.findById(sessionId);
+        const session = await Session.findById(sessionId)
+          .populate('assignment', 'language classroom');
+        
         if (session && session.student.toString() === socket.user._id.toString()) {
           session.code = code;
           session.logActivity('code_change', { 
@@ -122,15 +124,21 @@ const socketHandler = (io) => {
           });
           await session.save();
 
-          // Broadcast to teachers in the classroom
-          socket.to(classroomId).emit('student-code-update', {
-            studentId: socket.user._id,
-            studentName: socket.user.name,
-            sessionId: sessionId,
-            code: code,
-            lastActivity: session.lastActivity,
-            strugglingIndicators: session.strugglingIndicators
-          });
+          // Get the classroom ID from the session if not provided in the data
+          const targetClassroomId = classroomId || (session.assignment?.classroom?.toString());
+          
+          if (targetClassroomId) {
+            // Broadcast to teachers in the classroom
+            socket.to(targetClassroomId).emit('student-code-update', {
+              studentId: socket.user._id,
+              studentName: socket.user.name,
+              sessionId: sessionId,
+              code: code,
+              language: session.assignment?.language || 'javascript',
+              lastActivity: session.lastActivity,
+              strugglingIndicators: session.strugglingIndicators
+            });
+          }
         }
       } catch (error) {
         console.error('Code change error:', error);
@@ -168,6 +176,15 @@ const socketHandler = (io) => {
             sessionId: sessionId,
             studentId: studentId
           });
+          
+          // Join a specific room for this session's live coding
+          const liveCodingRoom = `livecode-${sessionId}`;
+          socket.join(liveCodingRoom);
+          
+          // Request the current code from student
+          if (studentSocket) {
+            studentSocket.emit('request-current-code', { sessionId });
+          }
         }
       } catch (error) {
         console.error('Start observation error:', error);
@@ -235,6 +252,58 @@ const socketHandler = (io) => {
       } catch (error) {
         console.error('Request help error:', error);
         socket.emit('error', { message: 'Failed to send help request' });
+      }
+    });
+
+    // Handle real-time code updates from students
+    socket.on('code-update', async (data) => {
+      try {
+        const { sessionId, code, cursor } = data;
+        
+        if (!sessionId || code === undefined) {
+          return;
+        }
+        
+        // Broadcast code update to all teachers observing this session
+        const liveCodingRoom = `livecode-${sessionId}`;
+        socket.to(liveCodingRoom).emit('student-code-update', {
+          sessionId,
+          code,
+          cursor,
+          studentId: socket.user._id,
+          timestamp: Date.now()
+        });
+        
+        // Save code to session at intervals (handled on client side for throttling)
+        if (data.saveToSession === true) {
+          const session = await Session.findById(sessionId);
+          if (session) {
+            session.code = code;
+            session.lastModified = new Date();
+            await session.save();
+          }
+        }
+      } catch (error) {
+        console.error('Code update error:', error);
+      }
+    });
+    
+    // Handle student responding to code request
+    socket.on('current-code-response', (data) => {
+      try {
+        const { sessionId, code, cursor } = data;
+        const liveCodingRoom = `livecode-${sessionId}`;
+        
+        socket.to(liveCodingRoom).emit('student-code-update', {
+          sessionId,
+          code,
+          cursor,
+          studentId: socket.user._id,
+          timestamp: Date.now(),
+          isInitialCode: true
+        });
+      } catch (error) {
+        console.error('Current code response error:', error);
       }
     });
 
@@ -316,6 +385,118 @@ const socketHandler = (io) => {
       } catch (error) {
         console.error('Submit assignment error:', error);
         socket.emit('error', { message: 'Failed to submit assignment' });
+      }
+    });
+    
+    // Handle private messaging
+    socket.on('private-message', async (data) => {
+      try {
+        const { recipientId, message } = data;
+        
+        if (!recipientId || !message) {
+          socket.emit('error', { message: 'Recipient ID and message content are required' });
+          return;
+        }
+
+        // Find recipient user
+        const recipient = await User.findById(recipientId);
+        if (!recipient) {
+          socket.emit('error', { message: 'Recipient not found' });
+          return;
+        }
+
+        // Create a new message in the database
+        const Message = require('../models/Message');
+        const newMessage = new Message({
+          from: socket.user._id,
+          to: recipientId,
+          content: message,
+          timestamp: new Date(),
+          read: false
+        });
+        
+        await newMessage.save();
+        
+        // Find recipient's socket if they're online
+        const recipientSocketIds = [];
+        activeConnections.forEach((connection, socketId) => {
+          if (connection.userId.toString() === recipientId.toString()) {
+            recipientSocketIds.push(socketId);
+          }
+        });
+        
+        // Emit message to recipient if they're online
+        recipientSocketIds.forEach(socketId => {
+          io.to(socketId).emit('new-message', {
+            id: newMessage._id,
+            from: {
+              id: socket.user._id,
+              name: socket.user.name,
+              role: socket.user.role
+            },
+            content: message,
+            timestamp: newMessage.timestamp
+          });
+        });
+        
+        // Send confirmation to sender
+        socket.emit('message-sent', {
+          id: newMessage._id,
+          to: recipientId,
+          content: message,
+          timestamp: newMessage.timestamp
+        });
+        
+        console.log(`💬 Message sent from ${socket.user.name} to User ${recipientId}`);
+      } catch (error) {
+        console.error('Private message error:', error);
+        socket.emit('error', { message: 'Failed to send message' });
+      }
+    });
+
+    // Handle message read status
+    socket.on('mark-message-read', async (data) => {
+      try {
+        const { messageId } = data;
+        
+        if (!messageId) {
+          socket.emit('error', { message: 'Message ID is required' });
+          return;
+        }
+
+        // Find the message
+        const Message = require('../models/Message');
+        const message = await Message.findById(messageId);
+        
+        if (!message) {
+          socket.emit('error', { message: 'Message not found' });
+          return;
+        }
+
+        // Verify the recipient is marking it as read
+        if (message.to.toString() !== socket.user._id.toString()) {
+          socket.emit('error', { message: 'Not authorized to mark this message as read' });
+          return;
+        }
+
+        // Update the message
+        message.read = true;
+        await message.save();
+        
+        // Notify sender if they're online
+        activeConnections.forEach((connection, socketId) => {
+          if (connection.userId.toString() === message.from.toString()) {
+            io.to(socketId).emit('message-read', {
+              id: message._id,
+              readAt: new Date()
+            });
+          }
+        });
+        
+        socket.emit('message-marked-read', { id: message._id });
+      } catch (error) {
+        console.error('Mark message read error:', error);
+        socket.emit('error', { message: 'Failed to mark message as read' });
       }
     });
 

@@ -116,11 +116,11 @@ code {
 
 /* Card styles */
 .card {
-  @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+  @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 dark:text-white;
 }
 
 .card-header {
-  @apply border-b border-gray-200 pb-4 mb-4;
+  @apply border-b border-gray-200 dark:border-gray-700 pb-4 mb-4;
 }
 
 /* Loading states */
@@ -143,4 +143,51 @@ code {
 
 .toast-info {
   @apply bg-blue-50 border border-blue-200 text-blue-800;
+}
+
+/* Dark mode overrides */
+.dark ::-webkit-scrollbar-track {
+  background: #374151; /* gray-700 */
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #6b7280; /* gray-500 */
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af; /* gray-400 */
+}
+
+/* Dark mode button variants */
+.dark .btn-outline {
+  @apply border-gray-600 hover:bg-gray-700 text-gray-300;
+}
+
+/* Dark mode cards and panels */
+.dark .editor-container {
+  @apply border-gray-700 bg-gray-800;
+}
+
+/* Dark mode form elements */
+.dark input,
+.dark select,
+.dark textarea {
+  @apply bg-gray-800 border-gray-700 text-gray-200;
+}
+
+/* Dark mode toast notifications */
+.dark .toast-success {
+  @apply bg-green-900 border-green-800 text-green-200;
+}
+
+.dark .toast-error {
+  @apply bg-red-900 border-red-800 text-red-200;
+}
+
+.dark .toast-warning {
+  @apply bg-yellow-900 border-yellow-800 text-yellow-200;
+}
+
+.dark .toast-info {
+  @apply bg-blue-900 border-blue-800 text-blue-200;
 }

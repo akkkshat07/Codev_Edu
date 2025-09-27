@@ -1,0 +1,107 @@
+/* CRITICAL: Force button text visibility in dark mode - Ultimate fix */
+
+/* Reset all button and link colors in dark mode */
+.dark *:not([class*="preserve"]), 
+html.dark *:not([class*="preserve"]) {
+  color: inherit;
+}
+
+/* Force white text on blue buttons */
+.dark a.bg-blue-600, 
+.dark button.bg-blue-600,
+.dark a[class*="bg-blue-6"], 
+.dark button[class*="bg-blue-6"],
+html.dark a.bg-blue-600, 
+html.dark button.bg-blue-600,
+html.dark a[class*="bg-blue-6"], 
+html.dark button[class*="bg-blue-6"] {
+  color: white !important;
+  text-decoration: none !important;
+}
+
+/* Force white text on green buttons */
+.dark a.bg-green-600, 
+.dark button.bg-green-600,
+.dark a[class*="bg-green-6"], 
+.dark button[class*="bg-green-6"],
+html.dark a.bg-green-600, 
+html.dark button.bg-green-600,
+html.dark a[class*="bg-green-6"], 
+html.dark button[class*="bg-green-6"] {
+  color: white !important;
+  text-decoration: none !important;
+}
+
+/* Force black text on yellow buttons */
+.dark a[class*="bg-yellow"], 
+.dark button[class*="bg-yellow"],
+html.dark a[class*="bg-yellow"], 
+html.dark button[class*="bg-yellow"] {
+  color: black !important;
+  text-decoration: none !important;
+}
+
+/* Force visibility on all child elements of buttons */
+.dark a.bg-blue-600 *, 
+.dark button.bg-blue-600 *,
+.dark a[class*="bg-blue-6"] *, 
+.dark button[class*="bg-blue-6"] *,
+html.dark a.bg-blue-600 *, 
+html.dark button.bg-blue-600 *,
+html.dark a[class*="bg-blue-6"] *, 
+html.dark button[class*="bg-blue-6"] * {
+  color: white !important;
+}
+
+.dark a.bg-green-600 *, 
+.dark button.bg-green-600 *,
+.dark a[class*="bg-green-6"] *, 
+.dark button[class*="bg-green-6"] *,
+html.dark a.bg-green-600 *, 
+html.dark button.bg-green-600 *,
+html.dark a[class*="bg-green-6"] *, 
+html.dark button[class*="bg-green-6"] * {
+  color: white !important;
+}
+
+.dark a[class*="bg-yellow"] *, 
+.dark button[class*="bg-yellow"] *,
+html.dark a[class*="bg-yellow"] *, 
+html.dark button[class*="bg-yellow"] * {
+  color: black !important;
+}
+
+/* Target specific button types based on text content */
+.dark a[href*="monitor"] {
+  color: white !important;
+}
+
+.dark a[href*="assignments/new"] {
+  color: white !important;
+}
+
+/* Override any inline styles that might be applied */
+.dark a[style],
+.dark button[style] {
+  color: inherit !important;
+}
+
+/* Ensure hover states maintain visibility */
+.dark a.bg-blue-600:hover, 
+.dark button.bg-blue-600:hover,
+.dark a[class*="bg-blue-6"]:hover, 
+.dark button[class*="bg-blue-6"]:hover {
+  color: white !important;
+}
+
+.dark a.bg-green-600:hover, 
+.dark button.bg-green-600:hover,
+.dark a[class*="bg-green-6"]:hover, 
+.dark button[class*="bg-green-6"]:hover {
+  color: white !important;
+}
+
+.dark a[class*="bg-yellow"]:hover, 
+.dark button[class*="bg-yellow"]:hover {
+  color: black !important;
+}

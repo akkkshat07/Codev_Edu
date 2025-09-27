@@ -12,6 +12,115 @@
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <title>CODEV-Edu | Programming Education Platform</title>
+    
+    <!-- Monaco Editor Popup Fix for Dark Mode -->
+    <script>
+      (function() {
+        // Check if dark mode is active based on localStorage
+        const isDarkMode = localStorage.getItem('theme') === 'dark';
+        if (isDarkMode) {
+          // Add the dark class to html element immediately
+          document.documentElement.classList.add('dark');
+          
+          // Create a style element to fix Monaco popups
+          const style = document.createElement('style');
+          style.id = 'monaco-popups-early-fix';
+          style.textContent = `
+            /* Force Monaco editor widgets to be visible in dark mode - ULTRA AGGRESSIVE VERSION */
+            html.dark .monaco-editor .suggest-widget,
+            html.dark .monaco-editor .monaco-hover,
+            html.dark .monaco-editor .parameter-hints-widget,
+            html.dark .monaco-editor .find-widget,
+            html.dark .monaco-editor .monaco-list,
+            html.dark .monaco-editor .context-view,
+            html.dark .monaco-editor-hover,
+            html.dark .monaco-hover,
+            html.dark .monaco-editor .peekview-widget,
+            html.dark .monaco-editor .reference-zone-widget,
+            html.dark .monaco-editor .zone-widget,
+            html.dark .monaco-editor .monaco-quick-open-widget,
+            html.dark .monaco-dropdown,
+            html.dark .monaco-editor-background,
+            html.dark .monaco-editor .monaco-editor-overlaymessage,
+            html.dark .monaco-menu,
+            html.dark .monaco-editor .monaco-icon-label,
+            html.dark .monaco-editor .menubar-menu-items {
+              background-color: #2d2d2d !important;
+              color: white !important;
+              border: 2px solid #505050 !important;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+            }
+            
+            /* Force all text inside widgets to be white */
+            html.dark .monaco-editor .suggest-widget *,
+            html.dark .monaco-editor .monaco-hover *,
+            html.dark .monaco-editor .parameter-hints-widget *,
+            html.dark .monaco-editor .find-widget *,
+            html.dark .monaco-editor .monaco-list *,
+            html.dark .monaco-editor .context-view *,
+            html.dark .monaco-editor-hover *,
+            html.dark .monaco-hover *,
+            html.dark .monaco-editor .peekview-widget *,
+            html.dark .monaco-editor .reference-zone-widget *,
+            html.dark .monaco-editor .zone-widget *,
+            html.dark .monaco-editor .monaco-quick-open-widget *,
+            html.dark .monaco-dropdown *,
+            html.dark .monaco-editor-background *,
+            html.dark .monaco-editor .monaco-editor-overlaymessage *,
+            html.dark .monaco-menu *,
+            html.dark .monaco-editor .monaco-icon-label *,
+            html.dark .monaco-editor .menubar-menu-items * {
+              color: white !important;
+              font-weight: 500 !important;
+            }
+            
+            /* Focused/hover items with stronger highlight */
+            html.dark .monaco-list-row.focused,
+            html.dark .monaco-list-row.selected,
+            html.dark .monaco-list-row:hover,
+            html.dark .monaco-action-bar .action-item:hover {
+              background-color: #3a3a3a !important;
+              color: white !important;
+              text-shadow: 0 0 2px rgba(255, 255, 255, 0.5) !important;
+            }
+          `;
+          document.head.appendChild(style);
+          
+          // Add a script to monitor DOM changes and apply styles as popups appear
+          const script = document.createElement('script');
+          script.textContent = `
+            // Watch for DOM changes to apply styles immediately to Monaco widgets
+            const observer = new MutationObserver(mutations => {
+              const styleMonacoWidgets = () => {
+                const widgets = document.querySelectorAll('.monaco-editor .suggest-widget, .monaco-editor .monaco-hover, .monaco-editor .parameter-hints-widget, .monaco-editor-hover');
+                widgets.forEach(widget => {
+                  widget.style.backgroundColor = '#2d2d2d';
+                  widget.style.color = 'white';
+                  widget.style.border = '2px solid #505050';
+                  
+                  const allElements = widget.querySelectorAll('*');
+                  allElements.forEach(el => {
+                    el.style.color = 'white';
+                  });
+                });
+              };
+              
+              styleMonacoWidgets();
+            });
+            
+            // Start observing when the document is ready
+            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+              observer.observe(document.body, { childList: true, subtree: true });
+            } else {
+              document.addEventListener('DOMContentLoaded', () => {
+                observer.observe(document.body, { childList: true, subtree: true });
+              });
+            }
+          `;
+          document.head.appendChild(script);
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

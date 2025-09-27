@@ -1,0 +1,60 @@
+/* Button text visibility fixes for dark mode */
+
+/* Ensure all buttons with background colors display text properly in dark mode */
+html.dark a[class*="bg-"],
+html.dark button[class*="bg-"] {
+  color: inherit !important;
+}
+
+/* Specific color overrides for better contrast */
+html.dark a[class*="bg-blue-"],
+html.dark button[class*="bg-blue-"] {
+  color: white !important;
+}
+
+html.dark a[class*="bg-green-"],
+html.dark button[class*="bg-green-"] {
+  color: white !important;
+}
+
+html.dark a[class*="bg-yellow-"],
+html.dark button[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+html.dark a[class*="bg-red-"],
+html.dark button[class*="bg-red-"] {
+  color: white !important;
+}
+
+html.dark a[class*="bg-purple-"],
+html.dark button[class*="bg-purple-"] {
+  color: white !important;
+}
+
+html.dark a[class*="bg-gray-100"],
+html.dark a[class*="bg-gray-200"],
+html.dark button[class*="bg-gray-100"],
+html.dark button[class*="bg-gray-200"] {
+  color: black !important;
+}
+
+html.dark a[class*="bg-gray-700"],
+html.dark a[class*="bg-gray-800"],
+html.dark a[class*="bg-gray-900"],
+html.dark button[class*="bg-gray-700"],
+html.dark button[class*="bg-gray-800"],
+html.dark button[class*="bg-gray-900"] {
+  color: white !important;
+}
+
+/* Fix for buttons with utility classes that specify text color */
+html.dark a[class*="text-white"],
+html.dark button[class*="text-white"] {
+  color: white !important;
+}
+
+html.dark a[class*="text-black"],
+html.dark button[class*="text-black"] {
+  color: black !important;
+}

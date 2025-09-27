@@ -1,0 +1,123 @@
+/* Monaco Editor Dark Mode Specific Styles */
+
+/* Widget and popups common styling */
+.dark .monaco-hover,
+.dark .monaco-editor-hover,
+.dark .monaco-dropdown-box,
+.dark .monaco-list,
+.dark .monaco-editor .contextview,
+.dark .monaco-editor .context-view,
+.dark .monaco-editor .monaco-hover-content,
+.dark .monaco-editor .monaco-widget,
+.dark .monaco-editor .parameter-hints-widget,
+.dark .monaco-editor .suggest-widget,
+.dark .monaco-editor .find-widget,
+.dark .monaco-editor .editor-widget {
+  background-color: #2d2d2d !important;
+  color: #e6e6e6 !important;
+  border-color: #404040 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Text inside widgets */
+.dark .monaco-hover *,
+.dark .monaco-editor-hover *,
+.dark .monaco-dropdown-box *,
+.dark .monaco-list *,
+.dark .monaco-editor .contextview *,
+.dark .monaco-editor .context-view *,
+.dark .monaco-editor .monaco-hover-content *,
+.dark .monaco-editor .monaco-widget *:not(.monaco-editor),
+.dark .monaco-editor .parameter-hints-widget *,
+.dark .monaco-editor .suggest-widget *,
+.dark .monaco-editor .find-widget *,
+.dark .monaco-editor .editor-widget * {
+  color: #e6e6e6 !important;
+}
+
+/* Suggestion list styling */
+.dark .monaco-list-row,
+.dark .monaco-list .monaco-list-row {
+  background-color: transparent !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-list .monaco-list-row.focused,
+.dark .monaco-list .monaco-list-row.selected,
+.dark .monaco-list .monaco-list-row:hover {
+  background-color: #3a3a3a !important;
+  color: #ffffff !important;
+}
+
+/* Code completion styling */
+.dark .monaco-editor .suggest-widget .monaco-list .monaco-list-row .suggest-icon {
+  background-color: transparent !important;
+}
+
+.dark .monaco-editor .suggest-widget .monaco-list .monaco-list-row .details-label {
+  color: #a0a0a0 !important;
+}
+
+/* Parameter hints */
+.dark .monaco-editor .parameter-hints-widget .parameter {
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .parameter-hints-widget .parameter.active {
+  color: #ffffff !important;
+  font-weight: bold;
+}
+
+/* Find/Replace widget */
+.dark .monaco-editor .find-widget .button {
+  background-color: #3a3a3a !important;
+  border-color: #404040 !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .find-widget input {
+  background-color: #262626 !important;
+  border-color: #404040 !important;
+  color: #e6e6e6 !important;
+}
+
+/* Ensure dropdown arrow icons are visible */
+.dark .monaco-editor .codicon,
+.dark .monaco-editor .suggest-widget .codicon {
+  color: #e6e6e6 !important;
+}
+
+/* Error and warning decorations */
+.dark .monaco-editor .squiggly-error {
+  background: rgba(255, 50, 50, 0.3) !important;
+}
+
+.dark .monaco-editor .squiggly-warning {
+  background: rgba(255, 180, 0, 0.3) !important;
+}
+
+/* Selection highlight */
+.dark .monaco-editor .highlight {
+  background-color: rgba(100, 100, 255, 0.3) !important;
+}
+
+/* Line numbers */
+.dark .monaco-editor .line-numbers {
+  color: #858585 !important;
+}
+
+/* Context menu */
+.dark .monaco-menu .monaco-action-bar {
+  background-color: #2d2d2d !important;
+  border-color: #404040 !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-menu .action-item {
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-menu .action-item:hover {
+  background-color: #3a3a3a !important;
+  color: #ffffff !important;
+}

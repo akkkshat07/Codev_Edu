@@ -24,14 +24,30 @@ const createAssignment = async (req, res) => {
 
     const teacherId = req.user._id;
 
+    // Debug logging
+    console.log('=== ASSIGNMENT CREATION DEBUG ===');
+    console.log('User ID (teacherId):', teacherId.toString());
+    console.log('User email:', req.user.email);
+    console.log('User role:', req.user.role);
+    console.log('Requested classroomId:', classroomId);
+
     // Verify classroom ownership
     const classroom = await Classroom.findById(classroomId);
+    console.log('Found classroom:', classroom ? {
+      _id: classroom._id.toString(),
+      name: classroom.name,
+      teacher: classroom.teacher.toString()
+    } : 'null');
+    
     if (!classroom || classroom.teacher.toString() !== teacherId.toString()) {
+      console.log('ACCESS DENIED - Classroom teacher:', classroom?.teacher.toString(), 'vs User ID:', teacherId.toString());
       return res.status(403).json({
         success: false,
         message: 'Access denied to this classroom'
       });
     }
+
+    console.log('ACCESS GRANTED - Teacher owns classroom');
 
     const assignment = await Assignment.create({
       title,
@@ -511,6 +527,46 @@ const getMySubmission = async (req, res) => {
   }
 };
 
+// @desc    Get all submissions for a classroom
+// @route   GET /api/classrooms/:id/submissions
+// @access  Private (Teacher only)
+const getClassroomSubmissions = async (req, res) => {
+  try {
+    const classroomId = req.params.id;
+    const teacherId = req.user._id;
+
+    // Verify classroom ownership
+    const classroom = await Classroom.findById(classroomId);
+    if (!classroom || classroom.teacher.toString() !== teacherId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied to this classroom'
+      });
+    }
+
+    // Get all sessions for this classroom that have submissions
+    const sessions = await Session.find({
+      classroom: classroomId,
+      'submission.isSubmitted': true
+    })
+    .populate('student', 'name email')
+    .populate('assignment', 'title description')
+    .sort({ 'submission.submittedAt': -1 });
+
+    res.status(200).json({
+      success: true,
+      data: { submissions: sessions }
+    });
+  } catch (error) {
+    console.error('Get classroom submissions error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching classroom submissions',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 // @desc    Create or get existing session for an assignment
 // @route   POST /api/assignments/:id/session
 // @access  Private (Student only)
@@ -603,5 +659,6 @@ module.exports = {
   getAssignmentSubmissions,
   submitAssignment,
   getMySubmission,
+  getClassroomSubmissions,
   createOrGetSession
 };

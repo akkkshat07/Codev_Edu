@@ -269,12 +269,18 @@ const runTests = async (req, res) => {
 // @access  Private (Session owner only)
 const executeCode = async (req, res) => {
   try {
+    console.log('⚙️ Execute code request received');
     const sessionId = req.params.id;
     const { code, language, input = '' } = req.body;
+    
+    console.log(`⚙️ Executing code for session ${sessionId}`);
+    console.log(`⚙️ Language: ${language}`);
+    console.log(`⚙️ Code length: ${code?.length || 0} characters`);
     
     const session = await Session.findById(sessionId);
     
     if (!session) {
+      console.log(`❌ Session ${sessionId} not found`);
       return res.status(404).json({
         success: false,
         message: 'Session not found'
@@ -283,11 +289,14 @@ const executeCode = async (req, res) => {
     
     // Check ownership
     if (session.student.toString() !== req.user._id.toString()) {
+      console.log(`❌ Authorization failed for user ${req.user._id} on session ${sessionId}`);
       return res.status(403).json({
         success: false,
         message: 'Not authorized to execute code in this session'
       });
     }
+    
+    console.log(`⚙️ Starting code execution with language: ${language || session.language}`);
     
     // Execute the code
     const result = await executeCodeSafely(
@@ -295,6 +304,12 @@ const executeCode = async (req, res) => {
       language || session.language, 
       input
     );
+    
+    console.log('⚙️ Execution completed with result:', {
+      outputLength: result.output?.length || 0,
+      error: result.error,
+      executionTime: result.executionTime
+    });
     
     // Log activity
     session.logActivity('code_change', {
@@ -305,6 +320,8 @@ const executeCode = async (req, res) => {
     
     await session.save();
     
+    console.log('⚙️ Sending successful response');
+    
     return res.status(200).json({
       success: true,
       data: {
@@ -314,7 +331,7 @@ const executeCode = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Code execution error:', error);
+    console.error('❌ Code execution error:', error);
     return res.status(500).json({
       success: false,
       message: 'Server error executing code',

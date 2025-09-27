@@ -13,6 +13,8 @@ const {
   leaveClassroom
 } = require('../controllers/classroomController');
 
+const { getClassroomSubmissions } = require('../controllers/assignmentController');
+
 const { requireAuth, requireTeacher, requireStudent } = require('../middleware/auth');
 const { validateClassroom, handleValidationErrors } = require('../middleware/validation');
 
@@ -20,6 +22,7 @@ const { validateClassroom, handleValidationErrors } = require('../middleware/val
 router.post('/', requireAuth, requireTeacher, validateClassroom, handleValidationErrors, createClassroom);
 router.get('/', requireAuth, requireTeacher, getTeacherClassrooms);
 router.get('/:id/activity', requireAuth, requireTeacher, getClassroomActivity);
+router.get('/:id/submissions', requireAuth, requireTeacher, getClassroomSubmissions);
 router.put('/:id', requireAuth, requireTeacher, updateClassroom);
 router.delete('/:id/students/:studentId', requireAuth, requireTeacher, removeStudent);
 

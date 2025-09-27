@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSocket } from '../contexts/SocketContext';
 import { sessionAPI } from '../services/api';
@@ -27,6 +27,12 @@ const TeacherObservationPage = () => {
   const socketContext = useSocket();
   /* eslint-enable react-hooks/rules-of-hooks */
   
+  // Track cursor position and typing activity
+  const [studentCursor, setStudentCursor] = useState(null);
+  const [lastActivity, setLastActivity] = useState(Date.now());
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimer = useRef(null);
+  
   // Listen for real-time code updates
   useEffect(() => {
     const { addEventListener, removeEventListener } = socketContext;
@@ -34,6 +40,24 @@ const TeacherObservationPage = () => {
     const handleStudentCodeUpdate = (data) => {
       if (data.sessionId === sessionId) {
         setStudentCode(data.code);
+        
+        if (data.cursor) {
+          setStudentCursor(data.cursor);
+        }
+        
+        // Update activity status
+        setLastActivity(Date.now());
+        setIsTyping(true);
+        
+        // Clear previous timer and set new one
+        if (typingTimer.current) {
+          clearTimeout(typingTimer.current);
+        }
+        
+        // After 1.5 seconds of no updates, consider typing stopped
+        typingTimer.current = setTimeout(() => {
+          setIsTyping(false);
+        }, 1500);
       }
     };
     
@@ -43,6 +67,9 @@ const TeacherObservationPage = () => {
     // Clean up listeners
     return () => {
       removeEventListener('student-code-update', handleStudentCodeUpdate);
+      if (typingTimer.current) {
+        clearTimeout(typingTimer.current);
+      }
     };
   }, [sessionId, socketContext]);
   
@@ -174,19 +201,32 @@ const TeacherObservationPage = () => {
           <div className="mb-4">
             <div className="flex justify-between items-center">
               <h2 className="font-medium">Student Code</h2>
-              <div className="flex items-center text-xs text-gray-500">
-                <Clock size={14} className="mr-1" />
-                Last activity: {new Date(session.lastActivity).toLocaleString()}
+              <div className="flex items-center">
+                <div className={`flex items-center px-2 py-1 rounded-md mr-2 ${isTyping ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <div className={`w-2 h-2 rounded-full mr-1.5 ${isTyping ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
+                  <span className="text-xs font-medium">{isTyping ? 'Live typing' : 'Idle'}</span>
+                </div>
+                <div className="flex items-center text-xs text-gray-500">
+                  <Clock size={14} className="mr-1" />
+                  Last activity: {lastActivity ? new Date(lastActivity).toLocaleTimeString() : new Date(session.lastActivity).toLocaleString()}
+                </div>
               </div>
             </div>
           </div>
           
-          <CodeEditor 
-            code={studentCode}
-            language={assignment.language}
-            readOnly={true}
-            autoFocus={false}
-          />
+          <div className="relative border rounded-md">
+            <CodeEditor 
+              code={studentCode}
+              language={assignment.language}
+              readOnly={true}
+              autoFocus={false}
+            />
+            {isTyping && (
+              <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">
+                Live
+              </div>
+            )}
+          </div>
           
           {session.strugglingIndicators?.isStruggling && (
             <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-md p-3 flex items-start">

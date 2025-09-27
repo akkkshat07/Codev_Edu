@@ -1,21 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSocket } from '../contexts/SocketContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { sessionAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { createToasts } from '../utils/toast';
+import { debounce } from 'lodash';
 
-import CodeEditor from '../components/common/CodeEditor/CodeEditor';
-import CodeExecution from '../components/common/CodeEditor/CodeExecution';
+import IntegratedCodeEditor from '../components/common/CodeEditor/IntegratedCodeEditor';
 import AiAssistant from '../components/common/AiAssistant/AiAssistant';
 
-import { ArrowLeft, Save, Send, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Save, Send, HelpCircle, Moon, Sun } from 'lucide-react';
 
 const StudentWorkspacePage = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { joinClassroom, requestHelp } = useSocket();
+  const { joinClassroom, requestHelp, sendCodeUpdate, sendCurrentCode, addEventListener, removeEventListener } = useSocket();
+  const { theme, toggleTheme } = useTheme();
   
   const [session, setSession] = useState(null);
   const [assignment, setAssignment] = useState(null);
@@ -54,7 +57,7 @@ const StudentWorkspacePage = () => {
         console.error('Error fetching session:', error);
         const message = error.response?.data?.message || 'Failed to load session';
         setError(message);
-        toast.error(message);
+        createToasts.error(message);
       } finally {
         setLoading(false);
       }
@@ -86,10 +89,10 @@ const StudentWorkspacePage = () => {
     try {
       setSaving(true);
       await sessionAPI.update(sessionId, { code });
-      toast.success('Progress saved');
+      createToasts.success('Progress saved');
     } catch (error) {
       console.error('Save error:', error);
-      toast.error('Failed to save progress');
+      createToasts.error('Failed to save progress');
     } finally {
       setSaving(false);
     }
@@ -102,7 +105,7 @@ const StudentWorkspacePage = () => {
     try {
       setSubmitting(true);
       await sessionAPI.submit(sessionId, { code });
-      toast.success('Assignment submitted successfully!');
+      createToasts.success('Assignment submitted successfully!');
       
       // Update session state to reflect submission
       setSession({
@@ -112,23 +115,65 @@ const StudentWorkspacePage = () => {
       });
     } catch (error) {
       console.error('Submission error:', error);
-      toast.error('Failed to submit assignment');
+      createToasts.error('Failed to submit assignment');
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Create debounced version of code update function for performance
+  const debouncedCodeUpdate = useRef(
+    debounce((code) => {
+      if (session) {
+        sendCodeUpdate(sessionId, code, null, false);
+      }
+    }, 300) // 300ms delay to avoid overwhelming the server
+  ).current;
+  
+  // Create throttled version for persistent saves
+  const throttledSave = useRef(
+    debounce((code) => {
+      if (session) {
+        sendCodeUpdate(sessionId, code, null, true);
+      }
+    }, 5000) // Save to database every 5 seconds at most
+  ).current;
+
   // Handle code changes
   const handleCodeChange = (newCode) => {
     setCode(newCode);
+    
+    // Send real-time updates to teachers observing (debounced)
+    debouncedCodeUpdate(newCode);
+    
+    // Occasionally save to database
+    throttledSave(newCode);
   };
+  
+  // Listen for code request from teachers
+  useEffect(() => {
+    const handleCodeRequest = (data) => {
+      if (data.sessionId === sessionId) {
+        // Send current code to teacher
+        sendCurrentCode(sessionId, code);
+      }
+    };
+    
+    // Add listeners
+    addEventListener('request-current-code', handleCodeRequest);
+    
+    // Clean up
+    return () => {
+      removeEventListener('request-current-code', handleCodeRequest);
+    };
+  }, [sessionId, code, addEventListener, removeEventListener, sendCurrentCode]);
 
   // Handle help request
   const handleHelpRequest = () => {
     if (!session || !assignment) return;
     
     requestHelp(sessionId, assignment.classroom, helpMessage);
-    toast.success('Help request sent to your teacher');
+    createToasts.success('Help request sent to your teacher');
     setHelpMessage('');
     setShowHelpModal(false);
   };
@@ -180,12 +225,12 @@ const StudentWorkspacePage = () => {
   return (
     <div className="flex flex-col h-screen">
       {/* Header */}
-      <header className="bg-white border-b p-4">
+      <header className={`${theme === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-800'} border-b border-gray-300 dark:border-gray-700 p-4 transition-colors duration-200`}>
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
             <button 
               onClick={() => navigate(`/assignment/${assignment._id}`)}
-              className="mr-4 text-gray-600 hover:text-gray-800 flex items-center"
+              className={`mr-4 ${theme === 'dark' ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-800'} flex items-center transition-colors duration-200`}
             >
               <ArrowLeft size={18} className="mr-1" />
               Back
@@ -199,6 +244,19 @@ const StudentWorkspacePage = () => {
           </div>
           
           <div className="flex items-center space-x-3">
+            <button
+              onClick={toggleTheme}
+              className={`${theme === 'dark' ? 'bg-blue-900 text-yellow-400' : 'bg-blue-100 text-blue-800'} hover:opacity-90 px-3 py-1.5 rounded-md text-sm flex items-center transition-colors duration-200`}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? 
+                <Sun size={16} className="mr-1" /> : 
+                <Moon size={16} className="mr-1" />
+              }
+              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            </button>
+            
             <button
               onClick={() => setShowHelpModal(true)}
               className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1.5 rounded-md text-sm flex items-center"
@@ -235,28 +293,21 @@ const StudentWorkspacePage = () => {
       </header>
       
       {/* Main content */}
-      <div className="flex-grow overflow-hidden flex">
-        {/* Left panel - Code editor */}
-        <div className="w-2/3 p-4 overflow-auto">
-          <CodeEditor 
+      <div className="flex-grow overflow-hidden">
+        {/* Full width code editor */}
+        <div className="w-full h-full overflow-hidden">
+          <IntegratedCodeEditor
             code={code}
             onChange={handleCodeChange}
-            language={assignment.language}
+            language={assignment?.language || 'javascript'}
             sessionId={sessionId}
+            height="100%"
           />
           
-          <CodeExecution 
-            sessionId={sessionId}
+          {/* AI Assistant */}
+          <AiAssistant
             code={code}
-            language={assignment.language}
-          />
-        </div>
-        
-        {/* Right panel - AI Assistant */}
-        <div className="w-1/3 border-l p-4 overflow-auto bg-gray-50">
-          <AiAssistant 
-            code={code}
-            language={assignment.language}
+            language={assignment?.language || 'javascript'}
             sessionId={sessionId}
           />
         </div>

@@ -26,8 +26,11 @@ services:
       - NODE_ENV=development
       - PORT=5000
       - MONGODB_URI=mongodb://admin:password123@mongodb:27017/codev_edu?authSource=admin
+      - GEMINI_API_KEY=AIzaSyBI1TGCCVm-K3L2D_FFJpNelxOhgZ7krco
     depends_on:
       - mongodb
+    volumes:
+      - ./server:/app
     networks:
       - codev_network
 

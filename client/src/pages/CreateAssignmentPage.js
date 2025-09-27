@@ -116,7 +116,7 @@ const CreateAssignmentPage = () => {
       title,
       description,
       language,
-      classroom: classroomId,  // Changed from classroomId to classroom to match model schema
+      classroomId: classroomId,  // Use classroomId to match backend controller expectation
       difficulty,
       starterCode,
       instructions,

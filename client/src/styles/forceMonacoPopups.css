@@ -1,0 +1,123 @@
+/* Force Monaco editor popup styling for dark mode */
+
+/* Monaco Editor widgets - override default styles with !important */
+html.dark .monaco-editor .suggest-widget,
+html.dark .monaco-editor .monaco-hover,
+html.dark .monaco-editor .parameter-hints-widget,
+html.dark .monaco-editor .find-widget,
+html.dark .monaco-editor .monaco-list,
+html.dark .monaco-editor .context-view,
+html.dark .monaco-editor .peekview-widget {
+  background-color: #2d2d2d !important;
+  border: 1px solid #404040 !important;
+  color: white !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Make sure all text inside widgets is white */
+html.dark .monaco-editor .suggest-widget *,
+html.dark .monaco-editor .monaco-hover *,
+html.dark .monaco-editor .parameter-hints-widget *,
+html.dark .monaco-editor .find-widget *,
+html.dark .monaco-editor .monaco-list *,
+html.dark .monaco-editor .context-view *,
+html.dark .monaco-editor .peekview-widget * {
+  color: white !important;
+}
+
+/* Fix suggestion items styling */
+html.dark .monaco-list-row {
+  background-color: transparent !important;
+}
+
+html.dark .monaco-list-row.focused,
+html.dark .monaco-list-row.selected {
+  background-color: #3a3a3a !important;
+}
+
+/* Fix hover content */
+html.dark .monaco-hover-content {
+  color: white !important;
+}
+
+/* Fix parameter hints */
+html.dark .parameter {
+  color: white !important;
+}
+
+/* Fix tooltips */
+html.dark .monaco-tooltip {
+  background-color: #2d2d2d !important;
+  color: white !important;
+  border-color: #404040 !important;
+}
+
+/* Fix widget icons */
+html.dark .codicon {
+  color: white !important;
+}
+
+/* Fix suggestion details */
+html.dark .monaco-editor .suggest-widget .details {
+  background-color: #252525 !important;
+  color: white !important;
+  border-color: #404040 !important;
+}
+
+/* Fix menu items */
+html.dark .monaco-menu .action-item {
+  color: white !important;
+}
+
+html.dark .monaco-menu .action-item.focused {
+  background-color: #3a3a3a !important;
+  color: white !important;
+}
+
+/* All text elements */
+html.dark .monaco-editor .monaco-hover p,
+html.dark .monaco-editor .monaco-hover h1,
+html.dark .monaco-editor .monaco-hover h2,
+html.dark .monaco-editor .monaco-hover h3,
+html.dark .monaco-editor .monaco-hover h4,
+html.dark .monaco-editor .monaco-hover h5,
+html.dark .monaco-editor .monaco-hover h6,
+html.dark .monaco-editor .monaco-hover span,
+html.dark .monaco-editor .monaco-hover div,
+html.dark .monaco-editor .monaco-hover li,
+html.dark .monaco-editor .monaco-hover strong,
+html.dark .monaco-editor .monaco-hover em,
+html.dark .monaco-editor .monaco-hover code,
+html.dark .monaco-editor .monaco-hover pre {
+  color: white !important;
+}
+
+/* Force white color on editor widget components */
+html.dark .monaco-editor .suggest-widget .monaco-list-row .monaco-highlighted-label .highlight {
+  color: #18a0fb !important;
+}
+
+/* All buttons in widgets */
+html.dark .monaco-editor .find-widget .button,
+html.dark .monaco-editor .parameter-hints-widget .button,
+html.dark .monaco-editor .monaco-hover .button {
+  background-color: #3a3a3a !important;
+  color: white !important;
+  border: 1px solid #505050 !important;
+}
+
+/* All inputs in widgets */
+html.dark .monaco-editor .find-widget input,
+html.dark .monaco-editor .monaco-editor-background input {
+  background-color: #2d2d2d !important;
+  color: white !important;
+  border: 1px solid #505050 !important;
+}
+
+/* Additional styles for specific popups that might be hidden in dark mode */
+html.dark .monaco-editor .monaco-hover-content,
+html.dark .monaco-editor .suggest-widget .monaco-list .monaco-list-row .details-label,
+html.dark .monaco-editor .suggest-widget .monaco-list .monaco-list-row .suggest-description,
+html.dark .monaco-editor .parameter-hints-widget .hints-text {
+  color: #e0e0e0 !important;
+}

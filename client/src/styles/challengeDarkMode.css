@@ -1,0 +1,56 @@
+/* Challenge UI Dark Mode Fixes */
+.dark {
+  background-color: #1a1a1a;
+  color: #e6e6e6;
+}
+
+/* Ensure challenge content has readable text */
+.dark .challenge-content div {
+  color: #e6e6e6;
+}
+
+/* Adjust white boxes to be dark but not too dark */
+.dark div[class*="bg-white"], 
+.dark div[class*="bg-gray-100"],
+.dark div[class*="bg-gray-200"] {
+  background-color: #262626;
+  color: #e6e6e6;
+  border-color: #404040;
+}
+
+/* Ensure headings are visible */
+.dark h1, .dark h2, .dark h3 {
+  color: #e6e6e6;
+}
+
+/* Target challenge title specifically */
+.dark .challenge-title h1, 
+.dark .challenge-title h2, 
+.dark .challenge-title h3 {
+  color: #e6e6e6;
+}
+
+/* Style inputs and selects for dark mode */
+.dark input, .dark select {
+  background-color: #333;
+  color: #e6e6e6;
+  border-color: #444;
+}
+
+/* Handle specific background elements */
+.dark [class*="bg-white"],
+.dark [class*="bg-gray-50"],
+.dark [class*="bg-gray-100"],
+.dark [class*="bg-gray-200"] {
+  background-color: #262626;
+  color: #e6e6e6;
+}
+
+/* Target specific inline styled elements */
+.dark [style*="background: white"],
+.dark [style*="background-color: white"],
+.dark [style*="background: #fff"],
+.dark [style*="background-color: #fff"] {
+  background-color: #262626;
+  color: #e6e6e6;
+}

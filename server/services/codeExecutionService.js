@@ -14,11 +14,13 @@ const os = require('os');
  */
 const executeCodeSafely = async (code, language, input = '', timeout = 5000) => {
   const startTime = Date.now();
-  const tempDir = path.join(os.tmpdir(), 'codev-edu');
+  const tempDir = path.join('/app', 'temp');
   
   // Create temp directory if it doesn't exist
   try {
     await fs.mkdir(tempDir, { recursive: true });
+    // Log the directory being used
+    console.log(`🗂️ Using temp directory: ${tempDir}`);
   } catch (error) {
     console.error('Error creating temp directory:', error);
   }
@@ -81,8 +83,16 @@ const executeCodeSafely = async (code, language, input = '', timeout = 5000) => 
     }
     
     // Execute the code
-  const { output, error } = await runProcess(command, args, input, timeout);
+    console.log(`🚀 Executing command: ${command} ${args.join(' ')}`);
+    const { output, error } = await runProcess(command, args, input, timeout);
     const executionTime = Date.now() - startTime;
+    
+    // Log execution results
+    console.log(`✅ Execution completed in ${executionTime}ms`);
+    console.log(`📤 Output length: ${output?.length || 0} chars`);
+    if (error) {
+      console.log(`❌ Error: ${error}`);
+    }
     
     // Clean up temporary files
     if (cleanup) {

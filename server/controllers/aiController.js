@@ -267,11 +267,44 @@ const getStatus = async (req, res) => {
   }
 };
 
+// @desc    Validate AI API key
+// @route   GET /api/ai/validate-key
+// @access  Private
+const validateApiKey = async (req, res) => {
+  try {
+    const isConfigured = !!process.env.GEMINI_API_KEY;
+    let isWorking = false;
+
+    if (isConfigured) {
+      isWorking = await aiAssistant.validateAPIKey();
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        configured: isConfigured,
+        working: isWorking,
+        message: isConfigured ? 
+          (isWorking ? 'API key is valid' : 'API key is invalid or service is not responding') :
+          'API key is not configured'
+      }
+    });
+  } catch (error) {
+    console.error('API key validation error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error validating API key',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 module.exports = {
   findBug,
   explainCode,
   suggestImprovement,
   askQuestion,
   getHint,
-  getStatus
+  getStatus,
+  validateApiKey
 };

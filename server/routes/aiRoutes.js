@@ -7,7 +7,8 @@ const {
   suggestImprovement,
   askQuestion,
   getHint,
-  getStatus
+  getStatus,
+  validateApiKey
 } = require('../controllers/aiController');
 
 const { requireAuth, requireStudent } = require('../middleware/auth');
@@ -22,5 +23,8 @@ router.post('/hint', requireAuth, requireStudent, getHint);
 
 // Status check (Any authenticated user)
 router.get('/status', requireAuth, getStatus);
+
+// Validate API key (Any authenticated user)
+router.get('/validate-key', requireAuth, validateApiKey);
 
 module.exports = router;

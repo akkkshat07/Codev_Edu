@@ -1,0 +1,367 @@
+/* Dark Mode Styles */
+.dark {
+  color-scheme: dark;
+}
+
+/* Background and text colors */
+.dark {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #262626;
+  --bg-tertiary: #2d2d2d;
+  --text-primary: #e6e6e6;
+  --text-secondary: #b0b5bd;
+  --border-color: #404040;
+}
+
+/* Adjust backgrounds on white elements - less aggressive approach */
+.dark .bg-white,
+.dark [class*="bg-gray-1"],
+.dark [class*="bg-gray-2"],
+.dark div[style*="background-color: white"],
+.dark div[style*="background-color: #fff"],
+.dark div[style*="background: white"],
+.dark div[style*="background: #fff"] {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* Element backgrounds */
+.dark body,
+.dark .App {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.dark .header-container {
+  background-color: #1e293b; /* dark blue/slate color */
+  border-bottom-color: var(--border-color);
+}
+
+/* Input and form styling */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  border-color: #3b82f6;
+}
+
+/* Card styling */
+.dark .card {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+/* Button styles */
+.dark .btn-outline {
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark .btn-outline:hover {
+  background-color: var(--bg-tertiary);
+}
+
+/* Code editor related */
+.dark .editor-container {
+  border-color: var(--border-color);
+}
+
+/* Dropdown menus */
+.dark select {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Challenge page specific styles */
+.dark .challenge-container {
+  background-color: var(--bg-primary);
+}
+
+.dark .language-select,
+.dark .difficulty-select {
+  background-color: var(--bg-tertiary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+/* Improving text visibility for all text elements */
+.dark p,
+.dark h1,
+.dark h2, 
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6,
+.dark span,
+.dark label,
+.dark li {
+  color: var(--text-primary);
+}
+
+/* Ensure links are visible - but not button links */
+.dark a:not([class*="bg-"]) {
+  color: #60a5fa;
+}
+
+.dark a:not([class*="bg-"]):hover {
+  color: #93c5fd;
+}
+
+/* Force white text on blue button links */
+.dark a[class*="bg-blue-"] {
+  color: white !important;
+}
+
+/* Force white text on green button links */
+.dark a[class*="bg-green-"] {
+  color: white !important;
+}
+
+/* Force black text on yellow button links */
+.dark a[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+/* Force text visibility in specific containers - but not buttons */
+.dark div:not([class*="bg-"]), 
+.dark section:not([class*="bg-"]), 
+.dark article:not([class*="bg-"]) {
+  color: var(--text-primary);
+}
+
+/* Table text visibility */
+.dark table,
+.dark th,
+.dark td {
+  color: var(--text-primary);
+}
+
+/* Ensure any code blocks are readable */
+.dark pre,
+.dark code {
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+}
+
+/* Additional help for specific components that might have text visibility issues */
+.dark .card-title,
+.dark .card-text,
+.dark .modal-title,
+.dark .modal-body,
+.dark .dropdown-item,
+.dark .nav-link {
+  color: var(--text-primary);
+}
+
+/* Specific fixes for any elements with potentially poor contrast */
+.dark .text-gray-600,
+.dark .text-gray-700,
+.dark .text-gray-800,
+.dark .text-gray-900 {
+  color: var(--text-secondary) !important;
+}
+
+.dark .bg-gray-100,
+.dark .bg-gray-200,
+.dark .bg-gray-300 {
+  background-color: var(--bg-tertiary) !important;
+}
+
+/* Fix for buttons with dark mode classes without explicit text colors */
+.dark button.dark\:bg-gray-700,
+.dark button.dark\:bg-gray-800,
+.dark button.dark\:bg-gray-900 {
+  color: white !important;
+}
+
+/* Force text visibility on all assignment-related buttons */
+.dark button[class*="bg-green-"],
+.dark a[class*="bg-green-"] {
+  color: white !important;
+}
+
+.dark button[class*="bg-blue-"],
+.dark a[class*="bg-blue-"] {
+  color: white !important;
+}
+
+.dark button[class*="bg-yellow-"],
+.dark a[class*="bg-yellow-"] {
+  color: black !important;
+}
+
+/* Force contrast on form controls */
+.dark button:not(.btn-primary):not(.btn-secondary):not(.btn-success):not(.btn-danger):not([class*="text-"]):not([class*="bg-"]) {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Ensure button text is always visible in dark mode when using color classes */
+.dark button[class*="text-white"] {
+  color: white !important;
+}
+
+.dark button[class*="text-gray-"] {
+  color: var(--text-primary) !important;
+}
+
+.dark button[class*="text-blue-"] {
+  color: #60a5fa !important;
+}
+
+.dark button[class*="text-yellow-"] {
+  color: #fcd34d !important;
+}
+
+/* Fix specifically for yellow buttons in dark mode */
+.dark button.bg-yellow-500,
+.dark button[class*="bg-yellow-"] {
+  color: #000000 !important; /* Black text on yellow buttons for better contrast */
+}
+
+/* Target specific classes for the challenge page */
+.dark h1,
+.dark h2, 
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  color: white !important;
+}
+
+/* Target bjhb title specifically */
+.dark div:has(> h1) h1,
+.dark div:has(> h2) h2 {
+  color: white !important;
+}
+
+/* Make all input backgrounds dark in dark mode */
+.dark input[type="text"],
+.dark input[type="password"],
+.dark input[type="email"],
+.dark input[type="number"],
+.dark input[type="search"],
+.dark input[type="tel"],
+.dark input[type="url"],
+.dark input[type="date"],
+.dark input[type="datetime-local"],
+.dark input[type="month"],
+.dark input[type="week"],
+.dark input[type="time"],
+.dark input[type="color"],
+.dark select,
+.dark textarea,
+.dark .form-control {
+  background-color: #333 !important;
+  color: white !important;
+  border-color: #555 !important;
+}
+
+/* Make all cards and panels dark in dark mode */
+.dark .card,
+.dark .panel,
+.dark .bg-white,
+.dark .bg-gray-50,
+.dark .bg-gray-100,
+.dark .bg-gray-200,
+.dark .bg-gray-300 {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Handle inline styles more selectively */
+.dark [style*="background-color: white"],
+.dark [style*="background-color:#fff"],
+.dark [style*="background-color: #fff"],
+.dark [style*="background: white"] {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* Ensure text contrast without overriding everything */
+.dark .text-black,
+.dark .text-gray-900,
+.dark .text-gray-800 {
+  color: var(--text-primary);
+}
+
+/* Make exception for syntax highlighted code */
+.dark pre * {
+  color: inherit;
+}
+
+/* Fix for code editor content */
+.dark .monaco-editor * {
+  color: inherit;
+}
+
+/* Monaco Editor widgets and popups in dark mode */
+.dark .monaco-editor .monaco-hover {
+  background-color: #2d2d2d !important;
+  color: #e6e6e6 !important;
+  border-color: #404040 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .monaco-editor .monaco-hover .hover-contents {
+  color: #e6e6e6 !important;
+  background-color: #2d2d2d !important;
+}
+
+.dark .monaco-editor .suggest-widget {
+  background-color: #2d2d2d !important;
+  border-color: #404040 !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .suggest-widget .monaco-list-row {
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused {
+  background-color: #3a3a3a !important;
+  color: #ffffff !important;
+}
+
+.dark .monaco-editor .parameter-hints-widget {
+  background-color: #2d2d2d !important;
+  border-color: #404040 !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .monaco-editor-overlaymessage {
+  background-color: #2d2d2d !important;
+  color: #e6e6e6 !important;
+}
+
+.dark .monaco-editor .monaco-dropdown {
+  background-color: #2d2d2d !important;
+  color: #e6e6e6 !important;
+  border-color: #404040 !important;
+}
+
+.dark .monaco-editor .monaco-list {
+  background-color: #2d2d2d !important;
+}
+
+.dark .monaco-editor .monaco-list-row {
+  color: #e6e6e6 !important;
+}
+
+/* Make sure dropdown options are visible */
+.dark .monaco-editor .context-view {
+  background-color: #2d2d2d !important;
+  color: #e6e6e6 !important;
+  border-color: #404040 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+}

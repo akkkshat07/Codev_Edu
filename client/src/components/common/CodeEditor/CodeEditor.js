@@ -46,12 +46,31 @@ const CodeEditor = ({
       // Only send significant changes after a small delay
       clearTimeout(editorRef.current.changeTimeout);
       editorRef.current.changeTimeout = setTimeout(() => {
+        // Get classroom ID from URL if possible
+        let classroomId = null;
+        try {
+          const path = window.location.pathname;
+          const segments = path.split('/');
+          const assignmentIndex = segments.indexOf('assignment');
+          if (assignmentIndex !== -1 && assignmentIndex < segments.length - 1) {
+            // Try to extract from assignment URL
+            // Assuming format: /assignment/:id/classroom/:classroomId
+            const classroomIndex = segments.indexOf('classroom');
+            if (classroomIndex !== -1 && classroomIndex < segments.length - 1) {
+              classroomId = segments[classroomIndex + 1];
+            }
+          }
+        } catch (err) {
+          console.log('Could not extract classroom ID from URL');
+        }
+        
         sendCodeChange({
           sessionId,
           code: value,
+          classroomId,
           timestamp: Date.now()
         });
-      }, 500); // 500ms debounce
+      }, 300); // 300ms debounce (faster updates)
     }
   };
 
