@@ -9,6 +9,11 @@ router.get('/unread', auth.requireAuth, function(req, res) {
   messageController.getUnreadCount(req, res);
 });
 
+// Get teacher feedback for specific assignment
+router.get('/assignment/:assignmentId', auth.requireAuth, function(req, res) {
+  messageController.getAssignmentFeedback(req, res);
+});
+
 // Get messages between teacher and student
 router.get('/:teacherId/:studentId', function(req, res) {
   messageController.getMessages(req, res);

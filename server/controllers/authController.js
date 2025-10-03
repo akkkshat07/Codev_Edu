@@ -1,17 +1,23 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Normalize env config and support legacy/new variable names
+const ACCESS_TOKEN_SECRET = process.env.JWT_SECRET;
+const ACCESS_TOKEN_EXPIRES_IN = process.env.JWT_EXPIRE || process.env.JWT_EXPIRES_IN || '24h';
+const REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET || process.env.REFRESH_TOKEN_SECRET;
+const REFRESH_TOKEN_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRE || process.env.REFRESH_TOKEN_EXPIRES_IN || '7d';
+
 // Generate JWT token
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || '24h'
+  return jwt.sign({ id }, ACCESS_TOKEN_SECRET, {
+    expiresIn: ACCESS_TOKEN_EXPIRES_IN
   });
 };
 
 // Generate refresh token
 const generateRefreshToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_REFRESH_SECRET, {
-    expiresIn: process.env.JWT_REFRESH_EXPIRE || '7d'
+  return jwt.sign({ id }, REFRESH_TOKEN_SECRET, {
+    expiresIn: REFRESH_TOKEN_EXPIRES_IN
   });
 };
 
@@ -241,7 +247,7 @@ const changePassword = async (req, res) => {
 // @access  Public
 const refreshToken = async (req, res) => {
   try {
-    const { refreshToken } = req.body;
+  const { refreshToken } = req.body;
 
     if (!refreshToken) {
       return res.status(401).json({
@@ -250,8 +256,8 @@ const refreshToken = async (req, res) => {
       });
     }
 
-    // Verify refresh token
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+  // Verify refresh token
+  const decoded = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET);
     
     // Get user
     const user = await User.findById(decoded.id);

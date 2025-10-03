@@ -8,11 +8,15 @@ const Layout = ({ children }) => {
   const { theme } = useTheme();
 
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+    <div className="min-h-screen bg-black text-white relative">
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-indigo-900/20"></div>
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
-        {children}
+      {/* Add top padding to account for fixed header */}
+      <main className="relative pt-16 min-h-screen">
+        <div className="max-w-6xl mx-auto px-4 py-6">
+          {children}
+        </div>
       </main>
     </div>
   );

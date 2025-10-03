@@ -11,7 +11,11 @@ const {
   getAssignmentSubmissions,
   submitAssignment,
   getMySubmission,
-  createOrGetSession
+  createOrGetSession,
+  acceptSubmission,
+  rejectSubmission,
+  requestRevision,
+  getSubmissionReview
 } = require('../controllers/assignmentController');
 
 const { requireAuth, requireTeacher } = require('../middleware/auth');
@@ -29,6 +33,12 @@ router.get('/:id/submissions', requireAuth, requireTeacher, getAssignmentSubmiss
 // Submission routes
 router.post('/:id/submit', requireAuth, submitAssignment);
 router.get('/:id/my-submission', requireAuth, getMySubmission);
+
+// Submission review routes (Teacher only)
+router.post('/:id/submissions/:submissionId/accept', requireAuth, requireTeacher, acceptSubmission);
+router.post('/:id/submissions/:submissionId/reject', requireAuth, requireTeacher, rejectSubmission);
+router.post('/:id/submissions/:submissionId/revision', requireAuth, requireTeacher, requestRevision);
+router.get('/:id/submissions/:submissionId/review', requireAuth, getSubmissionReview);
 
 // Session routes
 router.post('/:id/session', requireAuth, createOrGetSession);

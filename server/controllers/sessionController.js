@@ -12,7 +12,19 @@ const getSession = async (req, res) => {
     // Find session with populated fields
     const session = await Session.findById(sessionId)
       .populate('student', 'name email')
-      .populate('assignment');
+      .populate({
+        path: 'assignment',
+        populate: [
+          {
+            path: 'teacher',
+            select: 'name email'
+          },
+          {
+            path: 'classroom',
+            select: 'teacher'
+          }
+        ]
+      });
     
     if (!session) {
       return res.status(404).json({
@@ -24,7 +36,7 @@ const getSession = async (req, res) => {
     // Check authorization - student must own the session or teacher must teach the class
     const isOwner = session.student._id.toString() === req.user._id.toString();
     const isTeacher = req.user.role === 'teacher' && 
-      (await Assignment.findById(session.assignment._id))?.classroom.teacher.toString() === req.user._id.toString();
+      session.assignment?.classroom?.teacher?.toString() === req.user._id.toString();
     
     if (!isOwner && !isTeacher) {
       return res.status(403).json({

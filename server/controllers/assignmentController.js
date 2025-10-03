@@ -544,14 +544,13 @@ const getClassroomSubmissions = async (req, res) => {
       });
     }
 
-    // Get all sessions for this classroom that have submissions
+    // Get all sessions for this classroom (both submitted and in-progress)
     const sessions = await Session.find({
-      classroom: classroomId,
-      'submission.isSubmitted': true
+      classroom: classroomId
     })
     .populate('student', 'name email')
     .populate('assignment', 'title description')
-    .sort({ 'submission.submittedAt': -1 });
+    .sort({ 'submission.submittedAt': -1, createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -649,6 +648,288 @@ const createOrGetSession = async (req, res) => {
   }
 };
 
+// @desc    Accept a student submission
+// @route   POST /api/assignments/:id/submissions/:submissionId/accept
+// @access  Private (Teacher only)
+const acceptSubmission = async (req, res) => {
+  try {
+    const { id: assignmentId, submissionId } = req.params;
+    const { score, comments } = req.body;
+    const teacherId = req.user._id;
+
+    // Validate input
+    if (score === undefined || score < 0 || score > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Score must be between 0 and 100'
+      });
+    }
+
+    // Find the assignment and verify teacher access
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Assignment not found'
+      });
+    }
+
+    // Verify teacher owns the classroom
+    const classroom = await Classroom.findById(assignment.classroom);
+    if (!classroom || classroom.teacher.toString() !== teacherId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied'
+      });
+    }
+
+    // Find the session/submission
+    const session = await Session.findById(submissionId)
+      .populate('student', 'name email');
+
+    if (!session || session.assignment.toString() !== assignmentId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Submission not found'
+      });
+    }
+
+    if (!session.submission.isSubmitted) {
+      return res.status(400).json({
+        success: false,
+        message: 'Submission is not submitted yet'
+      });
+    }
+
+    // Accept the submission
+    session.acceptSubmission(teacherId, score, comments);
+    await session.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Submission accepted successfully',
+      data: { submission: session.submission }
+    });
+  } catch (error) {
+    console.error('Accept submission error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error accepting submission',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Reject a student submission
+// @route   POST /api/assignments/:id/submissions/:submissionId/reject
+// @access  Private (Teacher only)
+const rejectSubmission = async (req, res) => {
+  try {
+    const { id: assignmentId, submissionId } = req.params;
+    const { reason, comments } = req.body;
+    const teacherId = req.user._id;
+
+    // Validate input
+    if (!reason || reason.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Reason for rejection is required'
+      });
+    }
+
+    // Find the assignment and verify teacher access
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Assignment not found'
+      });
+    }
+
+    // Verify teacher owns the classroom
+    const classroom = await Classroom.findById(assignment.classroom);
+    if (!classroom || classroom.teacher.toString() !== teacherId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied'
+      });
+    }
+
+    // Find the session/submission
+    const session = await Session.findById(submissionId)
+      .populate('student', 'name email');
+
+    if (!session || session.assignment.toString() !== assignmentId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Submission not found'
+      });
+    }
+
+    if (!session.submission.isSubmitted) {
+      return res.status(400).json({
+        success: false,
+        message: 'Submission is not submitted yet'
+      });
+    }
+
+    // Reject the submission
+    session.rejectSubmission(teacherId, reason, comments);
+    await session.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Submission rejected successfully',
+      data: { submission: session.submission }
+    });
+  } catch (error) {
+    console.error('Reject submission error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error rejecting submission',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Request revision for a student submission
+// @route   POST /api/assignments/:id/submissions/:submissionId/revision
+// @access  Private (Teacher only)
+const requestRevision = async (req, res) => {
+  try {
+    const { id: assignmentId, submissionId } = req.params;
+    const { reason, comments, partialScore } = req.body;
+    const teacherId = req.user._id;
+
+    // Validate input
+    if (!reason || reason.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Reason for revision is required'
+      });
+    }
+
+    if (partialScore !== undefined && (partialScore < 0 || partialScore > 100)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Partial score must be between 0 and 100'
+      });
+    }
+
+    // Find the assignment and verify teacher access
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Assignment not found'
+      });
+    }
+
+    // Verify teacher owns the classroom
+    const classroom = await Classroom.findById(assignment.classroom);
+    if (!classroom || classroom.teacher.toString() !== teacherId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied'
+      });
+    }
+
+    // Find the session/submission
+    const session = await Session.findById(submissionId)
+      .populate('student', 'name email');
+
+    if (!session || session.assignment.toString() !== assignmentId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Submission not found'
+      });
+    }
+
+    if (!session.submission.isSubmitted) {
+      return res.status(400).json({
+        success: false,
+        message: 'Submission is not submitted yet'
+      });
+    }
+
+    // Request revision
+    session.requestRevision(teacherId, reason, comments, partialScore);
+    await session.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Revision requested successfully',
+      data: { submission: session.submission }
+    });
+  } catch (error) {
+    console.error('Request revision error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error requesting revision',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Get submission review details
+// @route   GET /api/assignments/:id/submissions/:submissionId/review
+// @access  Private (Teacher and Student - student can only see their own)
+const getSubmissionReview = async (req, res) => {
+  try {
+    const { id: assignmentId, submissionId } = req.params;
+    const userId = req.user._id;
+    const userRole = req.user.role;
+
+    // Find the session/submission
+    const session = await Session.findById(submissionId)
+      .populate('student', 'name email')
+      .populate('submission.reviewedBy', 'name email');
+
+    if (!session || session.assignment.toString() !== assignmentId) {
+      return res.status(404).json({
+        success: false,
+        message: 'Submission not found'
+      });
+    }
+
+    // Access control: teachers can see all, students only their own
+    if (userRole === 'student' && session.student._id.toString() !== userId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied'
+      });
+    }
+
+    if (userRole === 'teacher') {
+      // Verify teacher owns the classroom
+      const assignment = await Assignment.findById(assignmentId);
+      const classroom = await Classroom.findById(assignment.classroom);
+      if (!classroom || classroom.teacher.toString() !== userId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Access denied'
+        });
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        submission: session.submission,
+        student: session.student,
+        submissionHistory: session.submission.submissionHistory
+      }
+    });
+  } catch (error) {
+    console.error('Get submission review error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching submission review',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 module.exports = {
   createAssignment,
   getClassroomAssignments,
@@ -660,5 +941,9 @@ module.exports = {
   submitAssignment,
   getMySubmission,
   getClassroomSubmissions,
-  createOrGetSession
+  createOrGetSession,
+  acceptSubmission,
+  rejectSubmission,
+  requestRevision,
+  getSubmissionReview
 };

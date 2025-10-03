@@ -17,6 +17,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Layout from './components/common/Layout';
 
 // Pages
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -28,6 +29,7 @@ import StudentWorkspacePage from './pages/StudentWorkspacePage';
 import StudentProgress from './pages/StudentProgress';
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import ClassroomMonitor from './pages/teacher/ClassroomMonitor';
+import AllAssignmentsPage from './pages/AllAssignmentsPage';
 import TeacherObservationPage from './pages/TeacherObservationPage';
 import SessionLauncherPage from './pages/SessionLauncherPage';
 import TestCodeExecution from './pages/TestCodeExecution';
@@ -67,12 +69,13 @@ function App() {
               <AppWrapper>
                 <Routes>
                 {/* Public routes */}
+                <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/test-execution" element={<TestCodeExecution />} />
               
               {/* Protected routes */}
-              <Route path="/" element={
+              <Route path="/dashboard" element={
                 <ProtectedRoute>
                   <Layout>
                     <DashboardPage />
@@ -157,8 +160,25 @@ function App() {
                   </Layout>
                 </ProtectedRoute>
               } />
+
+              {/* Additional convenience routes */}
+              <Route path="/classrooms" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <DashboardPage />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Catch all route */}
+              <Route path="/assignments" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <AllAssignmentsPage />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              
+              {/* Catch all route - redirect based on auth status */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             
@@ -317,12 +337,20 @@ const AppWrapper = ({ children }) => {
                 // Check if the added node or its children contain buttons
                 const buttons = node.querySelectorAll ? 
                   node.querySelectorAll('a[class*="bg-"], button[class*="bg-"]') : [];
-                
-                if (buttons.length > 0 || (node.classList && (
-                  node.classList.contains('bg-blue-600') || 
-                  node.classList.contains('bg-green-600') ||
-                  node.className.includes('bg-')
-                ))) {
+
+                // Safely derive a string className (covers SVGAnimatedString cases)
+                const classNameStr = typeof node.className === 'string' 
+                  ? node.className 
+                  : (node.className && typeof node.className.baseVal === 'string' ? node.className.baseVal : '');
+
+                if (
+                  buttons.length > 0 || 
+                  (node.classList && (
+                    node.classList.contains('bg-blue-600') || 
+                    node.classList.contains('bg-green-600')
+                  )) ||
+                  classNameStr.includes('bg-')
+                ) {
                   setTimeout(fixButtonTextVisibility, 50);
                 }
               }

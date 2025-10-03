@@ -186,9 +186,61 @@ const markAsRead = async (req, res) => {
   }
 };
 
+// Get teacher feedback for a specific assignment
+const getAssignmentFeedback = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const studentId = req.user.id;
+    
+    // Verify the current user is a student
+    if (req.user.role !== 'student') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only students can access assignment feedback'
+      });
+    }
+    
+    // Find all teachers who have sent feedback to this student
+    // We'll look for messages from teachers to this student
+    // For now, we'll get all messages from teachers to this student
+    // In a more complex system, you'd link messages to specific assignments
+    const messages = await Message.find({
+      to: studentId,
+      // We'll add assignment context in the message content or metadata later
+    })
+    .populate('from', 'name email role')
+    .populate('to', 'name email role')
+    .sort({ timestamp: -1 });
+    
+    // Filter messages from teachers only
+    const teacherFeedback = messages.filter(message => 
+      message.from.role === 'teacher'
+    ).map(message => ({
+      ...message.toObject(),
+      isFromTeacher: true,
+      fromName: message.from.name,
+      createdAt: message.timestamp
+    }));
+    
+    return res.status(200).json({
+      success: true,
+      data: teacherFeedback
+    });
+    
+  } catch (error) {
+    console.error('Error in getAssignmentFeedback:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: error.message
+    });
+  }
+};
+
 module.exports = {
   getMessages,
   sendMessage,
   getUnreadCount,
-  markAsRead
+  markAsRead,
+  getAssignmentFeedback
 };

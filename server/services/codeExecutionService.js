@@ -14,7 +14,29 @@ const os = require('os');
  */
 const executeCodeSafely = async (code, language, input = '', timeout = 5000) => {
   const startTime = Date.now();
-  const tempDir = path.join('/app', 'temp');
+  // Use OS temp directory for local development, /app/temp for Docker
+  
+  // Validate inputs
+  if (!code || typeof code !== 'string' || code.trim().length === 0) {
+    return {
+      output: '',
+      error: 'No code provided for execution',
+      executionTime: 0
+    };
+  }
+  
+  if (!language || typeof language !== 'string') {
+    return {
+      output: '',
+      error: 'No programming language specified',
+      executionTime: 0
+    };
+  }
+  
+  // Use OS temp directory for local development, /app/temp for Docker
+  const tempDir = process.env.NODE_ENV === 'production' 
+    ? path.join('/app', 'temp')
+    : path.join(os.tmpdir(), 'codev-edu-temp');
   
   // Create temp directory if it doesn't exist
   try {
@@ -77,9 +99,34 @@ const executeCodeSafely = async (code, language, input = '', timeout = 5000) => 
           }
         };
         break;
+
+      case 'cpp':
+      case 'c++':
+      case 'cxx':
+        filePath = path.join(tempDir, `${fileId}.cpp`);
+        const executablePath = path.join(tempDir, `${fileId}`);
+        await fs.writeFile(filePath, code);
+        
+        // First compile
+        const cppCompileResult = await compileCpp(filePath, executablePath);
+        if (cppCompileResult.error) {
+          throw new Error(cppCompileResult.error);
+        }
+        
+        command = executablePath;
+        args = [];
+        cleanup = async () => {
+          try {
+            await fs.unlink(filePath);
+            await fs.unlink(executablePath);
+          } catch (err) {
+            console.error('Error cleaning up C++ files:', err);
+          }
+        };
+        break;
         
       default:
-        throw new Error(`Unsupported language: ${language}. Supported: javascript, python, java`);
+        throw new Error(`Unsupported language: ${language}. Supported: javascript, python, java, cpp`);
     }
     
     // Execute the code
@@ -137,6 +184,16 @@ const extractClassName = (code) => {
  */
 const compileJava = async (filePath) => {
   return await runProcess('javac', [filePath], '', 10000);
+};
+
+/**
+ * Compile C++ code
+ * @param {string} filePath - Path to C++ file
+ * @param {string} executablePath - Path for the compiled executable
+ * @returns {Promise<{output: string, error: string}>}
+ */
+const compileCpp = async (filePath, executablePath) => {
+  return await runProcess('g++', ['-o', executablePath, filePath], '', 10000);
 };
 
 /**

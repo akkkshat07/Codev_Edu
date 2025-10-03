@@ -145,6 +145,16 @@ const sessionSchema = new mongoose.Schema({
     submittedCode: {
       type: String
     },
+    status: {
+      type: String,
+      enum: ['pending', 'accepted', 'rejected', 'needs_revision'],
+      default: 'pending'
+    },
+    score: {
+      type: Number,
+      min: 0,
+      max: 100
+    },
     grade: {
       type: Number,
       min: 0,
@@ -154,6 +164,44 @@ const sessionSchema = new mongoose.Schema({
       type: String,
       maxlength: [2000, 'Feedback cannot exceed 2000 characters']
     },
+    teacherComments: {
+      type: String,
+      maxlength: [2000, 'Teacher comments cannot exceed 2000 characters']
+    },
+    reviewedAt: {
+      type: Date
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    revisionRequested: {
+      type: Boolean,
+      default: false
+    },
+    revisionReason: {
+      type: String,
+      maxlength: [1000, 'Revision reason cannot exceed 1000 characters']
+    },
+    attemptNumber: {
+      type: Number,
+      default: 1
+    },
+    submissionHistory: [{
+      submittedAt: Date,
+      submittedCode: String,
+      status: {
+        type: String,
+        enum: ['pending', 'accepted', 'rejected', 'needs_revision']
+      },
+      score: Number,
+      feedback: String,
+      reviewedAt: Date,
+      reviewedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    }],
     testResults: [{
       testCaseId: {
         type: mongoose.Schema.Types.ObjectId
@@ -280,6 +328,102 @@ sessionSchema.methods.endObservation = function() {
   this.teacherObservation.isBeingObserved = false;
   this.teacherObservation.observedBy = null;
   this.teacherObservation.observationStarted = null;
+  return this;
+};
+
+// Instance method to accept submission
+sessionSchema.methods.acceptSubmission = function(teacherId, score, comments) {
+  // Store current submission in history
+  if (this.submission.isSubmitted) {
+    this.submission.submissionHistory.push({
+      submittedAt: this.submission.submittedAt,
+      submittedCode: this.submission.submittedCode,
+      status: this.submission.status,
+      score: this.submission.score,
+      feedback: this.submission.feedback,
+      reviewedAt: this.submission.reviewedAt,
+      reviewedBy: this.submission.reviewedBy
+    });
+  }
+  
+  this.submission.status = 'accepted';
+  this.submission.score = score;
+  this.submission.grade = score; // Keep both for backward compatibility
+  this.submission.teacherComments = comments;
+  this.submission.reviewedAt = Date.now();
+  this.submission.reviewedBy = teacherId;
+  this.submission.revisionRequested = false;
+  this.status = 'submitted'; // Final status
+  
+  return this;
+};
+
+// Instance method to reject submission
+sessionSchema.methods.rejectSubmission = function(teacherId, reason, comments) {
+  // Store current submission in history
+  if (this.submission.isSubmitted) {
+    this.submission.submissionHistory.push({
+      submittedAt: this.submission.submittedAt,
+      submittedCode: this.submission.submittedCode,
+      status: this.submission.status,
+      score: this.submission.score,
+      feedback: this.submission.feedback,
+      reviewedAt: this.submission.reviewedAt,
+      reviewedBy: this.submission.reviewedBy
+    });
+  }
+  
+  this.submission.status = 'rejected';
+  this.submission.teacherComments = comments;
+  this.submission.revisionReason = reason;
+  this.submission.reviewedAt = Date.now();
+  this.submission.reviewedBy = teacherId;
+  this.submission.revisionRequested = true;
+  this.status = 'active'; // Allow student to work again
+  
+  return this;
+};
+
+// Instance method to request revision
+sessionSchema.methods.requestRevision = function(teacherId, reason, comments, partialScore = null) {
+  // Store current submission in history
+  if (this.submission.isSubmitted) {
+    this.submission.submissionHistory.push({
+      submittedAt: this.submission.submittedAt,
+      submittedCode: this.submission.submittedCode,
+      status: this.submission.status,
+      score: this.submission.score,
+      feedback: this.submission.feedback,
+      reviewedAt: this.submission.reviewedAt,
+      reviewedBy: this.submission.reviewedBy
+    });
+  }
+  
+  this.submission.status = 'needs_revision';
+  this.submission.teacherComments = comments;
+  this.submission.revisionReason = reason;
+  this.submission.reviewedAt = Date.now();
+  this.submission.reviewedBy = teacherId;
+  this.submission.revisionRequested = true;
+  if (partialScore !== null) {
+    this.submission.score = partialScore;
+    this.submission.grade = partialScore;
+  }
+  this.status = 'active'; // Allow student to work again
+  
+  return this;
+};
+
+// Instance method to resubmit after revision
+sessionSchema.methods.resubmit = function(newCode) {
+  this.submission.attemptNumber += 1;
+  this.submission.submittedCode = newCode;
+  this.submission.submittedAt = Date.now();
+  this.submission.status = 'pending';
+  this.submission.revisionRequested = false;
+  this.code = newCode;
+  this.status = 'submitted';
+  
   return this;
 };
 
