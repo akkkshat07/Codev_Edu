@@ -8,6 +8,17 @@ A modern, full-stack educational platform designed for interactive coding instru
 ![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)
 ![MongoDB](https://img.shields.io/badge/MongoDB-6+-green.svg)
 
+## 📖 Comprehensive Documentation
+
+For detailed information about the project, please visit our **[Documentation Directory](./docs/)**:
+
+- 📘 **[Project Overview](./docs/PROJECT_OVERVIEW.md)** - Complete project introduction, vision, and structure
+- 🏗️ **[Architecture Guide](./docs/ARCHITECTURE.md)** - System architecture, data flow, and technical design
+- ✨ **[Features Documentation](./docs/FEATURES.md)** - Detailed feature descriptions and usage guides
+- 🔌 **[API Reference](./docs/API_DOCUMENTATION.md)** - Complete API endpoint documentation
+
+This README provides a quick start guide. For in-depth understanding of how everything works, please refer to the documentation above.
+
 ## 🌟 Features
 
 ### 👨‍🏫 For Teachers
